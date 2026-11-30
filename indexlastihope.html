@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ёлка желаний — Barakat</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+   *  PALETTE — taken from the approved design
+   * ===================================================================== */
+  :root {
+    --wine: #620122;          /* header */
+    --wine-mid: #7A0A2C;      /* header glow, buttons */
+    --wine-deep: #4A0018;     /* header edges, pressed buttons */
+    --gold: #D9B26A;          /* lights, sparkles, accents */
+    --cream: #F8EEE5;         /* page background */
+    --paper: #FFFCF9;         /* cards */
+    --ink: #3A2A2E;           /* text */
+    --ink-soft: #8C7676;      /* secondary text */
+    --line: #EDDFD3;          /* borders */
+    --shadow: 0 6px 18px rgba(98, 1, 34, .08);
+
+    /* names kept for the screens' own code */
+    --bg: var(--paper);
+    --bg2: var(--cream);
+    --card: var(--paper);
+    --text: var(--ink);
+    --hint: var(--ink-soft);
+    --link: var(--wine-mid);
+    --btn: var(--wine-mid);
+    --btn-text: #fff;
+    --red: #C0122A;
+    --green: #2F6B3A;
+    --radius: 18px;
+    --title-font: 'Comfortaa', 'Nunito', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; color: var(--ink);
+    font: 15px/1.45 'Nunito', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  html { background: var(--cream); }
+  body { padding-bottom: 96px; min-height: 100vh;
+    /* faint snowflakes and gold glitter on cream, as in the design */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='%23E6D3C2' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='translate(36 52)'%3E%3Cpath d='M0-16V16M-14-8 14 8M-14 8 14-8M-4-12 0-8 4-12M-4 12 0 8 4 12'/%3E%3C/g%3E%3Cg transform='translate(176 150) scale(1.3)'%3E%3Cpath d='M0-16V16M-14-8 14 8M-14 8 14-8M-4-12 0-8 4-12M-4 12 0 8 4 12'/%3E%3C/g%3E%3Cg transform='translate(120 30) scale(.7)'%3E%3Cpath d='M0-16V16M-14-8 14 8M-14 8 14-8'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23E2C48C'%3E%3Ccircle cx='90' cy='110' r='1.4'/%3E%3Ccircle cx='150' cy='70' r='1'/%3E%3Ccircle cx='30' cy='170' r='1.2'/%3E%3Ccircle cx='200' cy='20' r='1'/%3E%3Ccircle cx='70' cy='200' r='1'/%3E%3C/g%3E%3C/svg%3E") repeat,
+      radial-gradient(ellipse at 50% 0%, #FFF8F1 0%, var(--cream) 60%);
+    background-attachment: fixed; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  a { color: var(--wine-mid); }
+
+  /* ---------- drifting gold glitter (background layer) ---------- */
+  .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .flake { position: absolute; top: -12px; border-radius: 50%; animation: fall linear infinite; }
+  .flake.snow { background: #fff; box-shadow: 0 0 3px rgba(98, 1, 34, .25); }
+  .flake.gold { background: var(--gold); box-shadow: 0 0 6px rgba(217, 178, 106, .9); }
+  @keyframes fall {
+    0% { transform: translate3d(0, -12px, 0); }
+    50% { transform: translate3d(16px, 55vh, 0); }
+    100% { transform: translate3d(-8px, 112vh, 0); }
+  }
+  .top, main, nav, #modalRoot { position: relative; z-index: 1; }
+
+  /* ---------- header ---------- */
+  .top { text-align: center; color: #fff; padding: 40px 16px 70px; overflow: hidden;
+    background: radial-gradient(ellipse 70% 90% at 50% 40%, #84103A 0%, var(--wine) 55%, var(--wine-deep) 100%);
+    border-radius: 0 0 50% 50% / 0 0 46px 46px; box-shadow: 0 10px 24px rgba(74, 0, 24, .25); }
+  .decor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .brand { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .brand .logo { width: 112px; height: 112px; border-radius: 50%; background: #fff; padding: 7px;
+    box-shadow: 0 0 0 5px rgba(255,255,255,.12), 0 10px 26px rgba(30, 0, 10, .45);
+    animation: pop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .top h1 { margin: 10px 0 0; font-family: var(--title-font); font-weight: 600; font-size: 35px; letter-spacing: .3px;
+    text-shadow: 0 2px 10px rgba(30, 0, 10, .35); }
+  .top .sub { color: #F3D9DF; font-size: 15px; margin-top: -2px; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* swinging baubles, twinkling lights and sparkles */
+  .bauble { transform-box: fill-box; transform-origin: 50% 0%; animation: swing 4.5s ease-in-out infinite; }
+  .bauble.b2 { animation-duration: 5.2s; animation-delay: -1.2s; }
+  .bauble.b3 { animation-duration: 3.9s; animation-delay: -2.1s; }
+  .bauble.b4 { animation-duration: 4.8s; animation-delay: -.6s; }
+  @keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  .light { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .spark { transform-box: fill-box; transform-origin: center; animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bauble, .light, .spark, .brand .logo, .gift-art { animation: none !important; }
+    .flake { display: none; }
+  }
+
+  main { padding: 18px 14px 12px; max-width: 720px; margin: 0 auto; }
+
+  /* ---------- cards & text ---------- */
+  .card { background: var(--paper); border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .card h3 { margin: 0 0 2px; font-family: var(--title-font); font-weight: 700; font-size: 17px; }
+  .section-title { font-family: var(--title-font); font-weight: 700; font-size: 15px; color: var(--wine);
+    margin: 20px 4px 8px; }
+  .hint { color: var(--ink-soft); font-size: 13px; }
+  .muted { color: var(--ink-soft); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .grow { flex: 1; min-width: 0; }
+  .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pre { white-space: pre-wrap; }
+  .wish-text { margin-top: 10px; font-size: 15px; white-space: pre-wrap; padding: 10px 12px;
+    background: #FBF4EE; border-radius: 12px; border: 1px solid var(--line); }
+  .idtag { display: inline-block; font-weight: 800; font-size: 12px; padding: 1px 8px; border-radius: 8px;
+    background: #F6E7DA; color: var(--wine-mid); }
+
+  .avatar { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #A31A44 0%, var(--wine) 70%);
+    color: #fff; font-family: var(--title-font); font-weight: 700; font-size: 19px;
+    border: 2px solid #F3D9A6; box-shadow: 0 3px 8px rgba(98, 1, 34, .25); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 10px; font-size: 14px; }
+  .kv div:nth-child(odd) { color: var(--ink-soft); }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--paper); border-radius: 16px; padding: 12px 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .stat b { display: block; font-family: var(--title-font); font-size: 24px; line-height: 1.15; color: var(--wine-mid); }
+  .stat span { font-size: 12px; color: var(--ink-soft); }
+
+  /* ---------- buttons ---------- */
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 13px 14px; font-weight: 800;
+    background: linear-gradient(180deg, #8E1236 0%, var(--wine) 100%); color: #fff; text-align: center;
+    box-shadow: 0 4px 12px rgba(98, 1, 34, .28); transition: transform .12s ease; }
+  .btn:active { transform: scale(.98); }
+  .btn.secondary { background: #FBF4EE; color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
+  .btn.green { background: linear-gradient(180deg, #8E1236 0%, var(--wine) 100%); }
+  .btn.danger { background: transparent; color: var(--red); border: 1px solid rgba(192,18,42,.35); box-shadow: none; }
+  .btn.small { display: inline-block; width: auto; padding: 9px 14px; font-size: 14px; border-radius: 12px; }
+  .btn:disabled { opacity: .45; }
+  .btn + .btn { margin-top: 8px; }
+  .link { background: none; border: 0; color: var(--wine-mid); padding: 0; font-weight: 700; }
+  .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .lang-switch button { border: 0; background: transparent; padding: 5px 12px; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+  .lang-switch button.on { background: var(--wine-mid); color: #fff; }
+
+  /* ---------- statuses ---------- */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .b-waiting { background: #F6E7DA; color: var(--wine-mid); }
+  .b-taken { background: #FBEFC8; color: #7D5A00; }
+  .b-received { background: #EEE4F6; color: #6A3F8C; }
+  .b-delivered { background: #E1F0E3; color: var(--green); }
+  .b-cancelled { background: #EFEAE6; color: #7B6F6A; }
+  .b-overdue { background: #FBE0E3; color: var(--red); }
+
+  /* ---------- timer, labels, instructions ---------- */
+  .timer { margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 700;
+    background: linear-gradient(180deg, #FFF6E6, #FBEBD0); color: #7A4E00; border: 1px solid #F1D9A8; }
+  .timer .big { font-family: var(--title-font); font-size: 21px; font-variant-numeric: tabular-nums; }
+  .timer.late { background: #FBE0E3; color: var(--red); border-color: #F3C3C9; }
+  .timer .small { font-weight: 600; font-size: 12px; opacity: .85; }
+  .label-box { margin-top: 12px; border: 2px dashed #D9B26A; border-radius: 14px; padding: 10px 14px; background: #FFFAF2; }
+  .label-box .t { font-weight: 800; font-size: 13px; margin-bottom: 4px; color: var(--wine-mid); }
+  .label-box .kv { margin-top: 0; }
+  details { margin-top: 12px; background: #FBF4EE; border-radius: 14px; padding: 11px 14px; border: 1px solid var(--line); }
+  details summary { font-weight: 800; cursor: pointer; color: var(--wine-mid); }
+  details .pre { margin-top: 8px; font-size: 14px; }
+
+  .notice { background: #FFF4DE; color: #7A4E00; border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; gap: 10px; border: 1px solid #F1D9A8; }
+  .notice.err { background: #FBE0E3; color: #9A0F22; border-color: #F3C3C9; }
+
+  .search { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--paper); color: var(--ink);
+    font: inherit; margin-bottom: 12px; outline: none; box-shadow: var(--shadow); }
+  .search:focus { border-color: var(--gold); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    background: var(--paper); color: var(--ink); }
+  .chips button.on { background: var(--wine-mid); border-color: var(--wine-mid); color: #fff; }
+  .list-item { cursor: pointer; }
+  select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+
+  /* ---------- tabs ---------- */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; z-index: 10;
+    background: rgba(255, 252, 249, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; border: 0; background: none; color: var(--ink-soft); display: flex; flex-direction: column;
+    align-items: center; gap: 2px; font-size: 11px; font-weight: 700; padding: 4px 0; border-radius: 12px; }
+  nav button .ic { font-size: 21px; filter: grayscale(.7); opacity: .75; }
+  nav button.on { color: var(--wine-mid); background: #F6E7DA; }
+  nav button.on .ic { filter: none; opacity: 1; }
+
+  /* ---------- modal ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(40, 6, 16, .45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--paper); width: 100%; max-width: 720px; max-height: 90vh; border-radius: 22px 22px 0 0;
+    display: flex; flex-direction: column; animation: up .25s ease-out; }
+  .sheet .head { padding: 18px 16px 10px; font-family: var(--title-font); font-weight: 700; font-size: 17px; display: flex; align-items: center; color: var(--wine); }
+  .sheet .head .x { margin-left: auto; border: 0; background: #FBF4EE; color: var(--ink); width: 34px; height: 34px; border-radius: 50%; }
+  .sheet .content { padding: 0 16px; overflow-y: auto; flex: 1; }
+  .sheet .foot { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .rules { background: #FBF4EE; border-radius: 14px; padding: 14px; font-size: 14px; border: 1px solid var(--line); }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--wine); color: #fff;
+    padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; z-index: 30; max-width: 90%; text-align: center;
+    box-shadow: 0 8px 22px rgba(74, 0, 24, .35); border: 1px solid rgba(217, 178, 106, .5); }
+
+  .center { text-align: center; padding: 36px 20px; }
+  .center h3 { font-family: var(--title-font); font-weight: 600; font-size: 25px; line-height: 1.35; color: var(--ink); margin: 14px 0 8px; }
+  .spinner { width: 34px; height: 34px; border: 3px solid #EDD9C8; border-top-color: var(--wine-mid); border-radius: 50%;
+    animation: spin .8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { text-align: center; color: var(--ink-soft); padding: 28px 12px; }
+  .empty .e { font-size: 40px; margin-bottom: 6px; }
+  .gift-art { width: 170px; height: 170px; filter: drop-shadow(0 0 22px rgba(217, 178, 106, .45)); animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .fresh { font-size: 11px; color: var(--ink-soft); text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true" id="scene"></div>
+
+<header class="top">
+  <svg class="decor" id="decor" viewBox="0 0 390 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+  <div class="brand">
+    <img class="logo" alt="Barakat" src="data:image/png;base64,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">
+    <h1 id="appTitle">Ёлка желаний</h1>
+    <div class="sub" id="appSub">Новогодняя акция Barakat</div>
+  </div>
+</header>
+<main id="app"><div class="center"><div class="spinner"></div></div></main>
+<nav id="nav" hidden></nav>
+<div id="modalRoot"></div>
+<script>
+/* =====================================================================
+ *  SETTINGS — paste your Apps Script Web App URL (ends with /exec)
+ * ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwLPqLy-q7PzhFJY1pQaiL7RwKbKUzJOr3zLSJJ8Ka6uQRDvF0d3nNwU1YC-c-z5gUANw/exec';
+
+
+/* =====================================================================
+ *  TEXTS (ru / uz). Long texts (requirements, wrapping, terms) come from Code.gs.
+ * ===================================================================== */
+const I18N = {
+  ru: {
+    app_title: 'Ёлка желаний', app_sub: 'Новогодняя акция Barakat', loading: 'Загрузка…',
+    open_via_bot: 'Откройте «Ёлку желаний» в Telegram', open_via_bot_hint: 'Перейдите в бот Barakat и нажмите кнопку «🎄 Открыть Елку Желаний».',
+    parent: 'Родитель', p_name: 'Имя', p_phone: 'Телефон', p_address: 'Адрес', open_map: 'Открыть на карте', language: 'Язык', updated: 'Обновлено в {t}',
+    fill_form_title: 'Сначала подайте заявку', fill_form_hint: 'Вернитесь в чат с ботом и нажмите /start',
+    back_to_bot: 'Вернуться в бот', retry: 'Обновить',
+    e_auth: 'Не удалось проверить вход. Закройте приложение и откройте его снова из бота.',
+    e_not_registered: 'Сначала подайте заявку в боте.', e_blocked: 'Ваш доступ закрыт. Свяжитесь с Barakat.',
+    e_unknown_action: 'Обновите приложение.', e_network: 'Нет связи с сервером. Проверьте интернет.',
+    t_kids: 'Желания', t_gifts: 'Мои подарки', t_gifts_s: 'Мои', t_board: 'Подарки', t_vols: 'Волонтёры', t_stats: 'Сводка',
+    role_pending: 'Ждёт одобрения', role_volunteer: 'Волонтёр', role_admin: 'Администратор',
+    st_waiting: 'Ждёт Деда Мороза', st_taken: 'У Деда Мороза', st_received: 'Получен Barakat', st_delivered: 'Вручён',
+    st_cancelled: 'Отменён', st_overdue: 'Просрочен',
+    kids_hint2: 'Выбрано {a} из {m}. Выберите желание и станьте Дедом Морозом 🎅', search_kids2: '🔍 Имя, ID или желание',
+    label_title: '✍️ Напишите на упаковке:', l_id: 'ID', l_name: 'Имя', l_age: 'Возраст', l_from: 'От кого',
+    cancel_mine: 'Не могу исполнить — отменить', cancel_mine_confirm: 'Отменить это желание? Оно вернётся в общий список. Не забудьте предупредить координатора.',
+    cancelled_mine: 'Желание отменено', s_total: 'Всего желаний', wish_label: 'Желание',
+    phone: 'Телефон', city: 'Город', age: 'Возраст', for_whom: 'Для кого', institution: 'Учреждение',
+    c_total: 'Всего моих подарков', c_taken: 'Готовлю сейчас', c_received: 'Передал(а) Barakat', c_delivered: 'Вручено',
+    kids_hint: 'Вы готовите {a} из {m} возможных. Выберите ребёнка и станьте его Дедом Морозом 🎅',
+    all_taken: 'Сейчас все желания разобраны. Спасибо!', search_kids: '🔍 Имя, город, подарок',
+    be_santa_btn: '🎅 Стать Дедом Морозом', no_gifts: 'Вы ещё не выбрали желание', choose_kid: 'Выбрать желание',
+    taken_at: 'взят {d}', time_left: 'Осталось:', deadline: 'Крайний срок: {d}', until: 'до {d}', time_up: 'Срок истёк',
+    received_note: '📦 Подарок получен Barakat. Спасибо!', delivered_note: '🎉 Подарок вручён! Спасибо, что подарили чудо.',
+    how_wrap: '📦 Как упаковать подарок',
+    rules_title: 'Условия для Деда Мороза', rules_for: 'Желание <b>{n}</b> (ID {t})', accept_rules: '✅ Принимаю условия',
+    reject_rules: 'Отказываюсь', rules_rejected: 'Чтобы стать Дедом Морозом, нужно принять условия.', became_santa: 'Вы стали Дедом Морозом! 🎅',
+    f_active: 'Активные', f_waiting: 'Ждут', f_taken: 'У Деда Мороза', f_overdue: 'Просрочены', f_received: 'Получены',
+    f_delivered: 'Вручены', f_cancelled: 'Отменены', f_all: 'Все',
+    search_board: '🔍 ID, имя, желание, волонтёр', empty: 'Здесь пусто',
+    child: 'Ребёнок', santa: 'Дед Мороз', not_yet: 'Пока нет', history: 'История',
+    h_taken: 'Взят', h_received: 'Получен', h_delivered: 'Вручён', extend: 'Продлить срок',
+    mark_received: '📦 Отметить: получен', mark_delivered: '🎁 Отметить: вручён', back_taken: '↩️ Вернуть в «У Деда Мороза»',
+    release: '🔓 Снять Деда Мороза (вернуть в список)', restore: '♻️ Восстановить', cancel_gift: 'Отменить подарок',
+    gift_n: 'Подарок {id}', status_confirm: 'Изменить статус на «{s}»?', status_toast: 'Статус: {s}', extended_toast: 'Срок продлён',
+    search_vols: '🔍 Имя, ID, телефон, username', v_all: 'Все', v_blocked: 'Закрыт доступ',
+    gives_n: '🎅 готовит {n}', delivered_n: '🎉 вручил(а) {n}', blocked_label: '⛔ доступ закрыт', role: 'Роль',
+    role_confirm: 'Назначить роль «{r}»?', role_toast: 'Роль изменена',
+    approve: '✅ Одобрить', reject: '❌ Отклонить', approve_confirm: 'Одобрить {n}?',
+    reject_confirm: 'Отклонить заявку {n}? Доступ будет закрыт.', approved_toast: 'Одобрено', rejected_toast: 'Отклонено',
+    block: 'Закрыть доступ', unblock: 'Открыть доступ', block_confirm: 'Закрыть доступ для {n}?', unblock_confirm: 'Открыть доступ для {n}?',
+    consent_at: 'согласие {d}', main_admin: 'главный админ (ADMIN_IDS)',
+    s_gifts: 'Подарки', s_people: 'Люди', s_overdue: '⚠️ Просрочено', s_children: 'Детей', s_children_wish: 'Детей с желаниями',
+    s_pending: 'Ждут одобрения', s_volunteers: 'Волонтёров', s_admins: 'Администраторов', s_blocked: 'Закрыт доступ',
+    pending_title: 'Заявка на проверке',
+    pending_text: 'Администратор Barakat проверяет вашу заявку. Как только её одобрят, бот пришлёт сообщение — и здесь появятся дети, которым можно подарить подарок.',
+    terms_accept: '✅ Принимаю', terms_decline: 'Не принимаю', terms_declined_title: 'Доступ закрыт',
+    terms_declined_text: 'Без принятия условий доступ к информации о детях невозможен. Вы можете вернуться и принять их позже.',
+    read_again: 'Прочитать снова',
+    forms_gift: ['подарок', 'подарка', 'подарков'], forms_year: ['год', 'года', 'лет'], forms_day: ['день', 'дня', 'дней'],
+  },
+  uz: {
+    app_title: 'Tilaklar archasi', app_sub: 'Barakat Yangi yil aksiyasi', loading: 'Yuklanmoqda…',
+    open_via_bot: "«Tilaklar archasi»ni Telegramda oching", open_via_bot_hint: "Barakat botiga o'ting va «🎄 Tilaklar Archasini ochish» tugmasini bosing.",
+    parent: 'Ota-ona', p_name: 'Ism', p_phone: 'Telefon', p_address: 'Manzil', open_map: 'Xaritada ochish', language: 'Til', updated: 'Yangilandi: {t}',
+    fill_form_title: 'Avval ariza bering', fill_form_hint: 'Bot bilan chatga qayting va /start ni bosing',
+    back_to_bot: 'Botga qaytish', retry: 'Yangilash',
+    e_auth: "Kirishni tekshirib bo'lmadi. Ilovani yoping va botdan qaytadan oching.",
+    e_not_registered: 'Avval botda ariza bering.', e_blocked: "Kirishingiz yopilgan. Barakat bilan bog'laning.",
+    e_unknown_action: 'Ilovani yangilang.', e_network: "Server bilan aloqa yo'q. Internetni tekshiring.",
+    t_kids: 'Tilaklar', t_gifts: "Sovg'alarim", t_gifts_s: 'Meniki', t_board: "Sovg'alar", t_vols: "Ko'ngillilar", t_stats: 'Hisobot',
+    role_pending: 'Tasdiq kutmoqda', role_volunteer: "Ko'ngilli", role_admin: 'Administrator',
+    st_waiting: 'Qorbobo kutilmoqda', st_taken: 'Qorboboda', st_received: 'Barakat qabul qildi', st_delivered: 'Topshirildi',
+    st_cancelled: 'Bekor qilindi', st_overdue: "Muddati o'tgan",
+    kids_hint2: "{m} tadan {a} tasi tanlangan. Tilakni tanlang va Qorbobo bo'ling 🎅", search_kids2: '🔍 Ism, ID yoki tilak',
+    label_title: '✍️ Qadoqqa yozing:', l_id: 'ID', l_name: 'Ism', l_age: 'Yosh', l_from: 'Kimdan',
+    cancel_mine: 'Bajara olmayman — bekor qilish', cancel_mine_confirm: "Bu tilak bekor qilinsinmi? U umumiy ro'yxatga qaytadi. Koordinatorni ogohlantirishni unutmang.",
+    cancelled_mine: 'Tilak bekor qilindi', s_total: 'Jami tilaklar', wish_label: 'Tilak',
+    phone: 'Telefon', city: 'Shahar', age: 'Yosh', for_whom: 'Kim uchun', institution: 'Muassasa',
+    c_total: "Jami sovg'alarim", c_taken: 'Hozir tayyorlayapman', c_received: 'Barakatga topshirdim', c_delivered: 'Topshirildi',
+    kids_hint: "Siz {m} tadan {a} tasini tayyorlayapsiz. Bolani tanlang va uning Qorbobosi bo'ling 🎅",
+    all_taken: 'Hozir barcha tilaklar band. Rahmat!', search_kids: "🔍 Ism, shahar, sovg'a",
+    be_santa_btn: "🎅 Qorbobo bo'lish", no_gifts: 'Siz hali tilak tanlamadingiz', choose_kid: 'Tilak tanlash',
+    taken_at: 'olingan: {d}', time_left: 'Qoldi:', deadline: 'Oxirgi muddat: {d}', until: '{d} gacha', time_up: 'Muddat tugadi',
+    received_note: "📦 Sovg'a Barakat tomonidan qabul qilindi. Rahmat!", delivered_note: "🎉 Sovg'a topshirildi! Mo'jiza hadya qilganingiz uchun rahmat.",
+    how_wrap: "📦 Sovg'ani qanday qadoqlash kerak",
+    rules_title: 'Qorbobo uchun shartlar', rules_for: '<b>{n}</b> tilagi (ID {t})', accept_rules: '✅ Shartlarni qabul qilaman',
+    reject_rules: 'Rad etaman', rules_rejected: "Qorbobo bo'lish uchun shartlarni qabul qilishingiz kerak.", became_santa: "Siz Qorbobo bo'ldingiz! 🎅",
+    f_active: 'Faol', f_waiting: 'Kutmoqda', f_taken: 'Qorboboda', f_overdue: "Muddati o'tgan", f_received: 'Qabul qilingan',
+    f_delivered: 'Topshirilgan', f_cancelled: 'Bekor qilingan', f_all: 'Hammasi',
+    search_board: "🔍 ID, ism, tilak, ko'ngilli", empty: "Bu yerda bo'sh",
+    child: 'Bola', santa: 'Qorbobo', not_yet: "Hozircha yo'q", history: 'Tarix',
+    h_taken: 'Olingan', h_received: 'Qabul qilingan', h_delivered: 'Topshirilgan', extend: 'Muddatni uzaytirish',
+    mark_received: '📦 Belgilash: qabul qilindi', mark_delivered: '🎁 Belgilash: topshirildi', back_taken: '↩️ «Qorboboda» holatiga qaytarish',
+    release: "🔓 Qorbobodan olish (ro'yxatga qaytarish)", restore: '♻️ Tiklash', cancel_gift: "Sovg'ani bekor qilish",
+    gift_n: "Sovg'a {id}", status_confirm: "Holatni «{s}» ga o'zgartirasizmi?", status_toast: 'Holat: {s}', extended_toast: 'Muddat uzaytirildi',
+    search_vols: '🔍 Ism, ID, telefon, username', v_all: 'Hammasi', v_blocked: 'Kirish yopiq',
+    gives_n: '🎅 tayyorlayapti: {n}', delivered_n: '🎉 topshirgan: {n}', blocked_label: '⛔ kirish yopiq', role: 'Rol',
+    role_confirm: '«{r}» rolini berasizmi?', role_toast: "Rol o'zgartirildi",
+    approve: '✅ Tasdiqlash', reject: '❌ Rad etish', approve_confirm: '{n} ni tasdiqlaysizmi?',
+    reject_confirm: '{n} arizasini rad etasizmi? Kirish yopiladi.', approved_toast: 'Tasdiqlandi', rejected_toast: 'Rad etildi',
+    block: 'Kirishni yopish', unblock: 'Kirishni ochish', block_confirm: '{n} uchun kirish yopilsinmi?', unblock_confirm: '{n} uchun kirish ochilsinmi?',
+    consent_at: 'rozilik: {d}', main_admin: 'asosiy admin (ADMIN_IDS)',
+    s_gifts: "Sovg'alar", s_people: 'Odamlar', s_overdue: "⚠️ Muddati o'tgan", s_children: 'Bolalar', s_children_wish: 'Tilagi bor bolalar',
+    s_pending: 'Tasdiq kutmoqda', s_volunteers: "Ko'ngillilar", s_admins: 'Administratorlar', s_blocked: 'Kirish yopiq',
+    pending_title: 'Ariza tekshiruvda',
+    pending_text: "Barakat administratori arizangizni tekshirmoqda. U tasdiqlangach, bot xabar yuboradi — va bu yerda sovg'a berish mumkin bo'lgan bolalar paydo bo'ladi.",
+    terms_accept: '✅ Qabul qilaman', terms_decline: 'Qabul qilmayman', terms_declined_title: 'Kirish yopiq',
+    terms_declined_text: "Shartlarni qabul qilmasdan bolalar haqidagi ma'lumotlarga kirish mumkin emas. Keyinroq qaytib, ularni qabul qilishingiz mumkin.",
+    read_again: "Qayta o'qish",
+    forms_gift: ["ta sovg'a"], forms_year: ['yosh'], forms_day: ['kun'],
+  },
+};
+
+
+/* ===================================================================== */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#620122'); tg.setBackgroundColor('#F8EEE5'); } } catch (e) {}
+}
+
+/* ---------- header decorations: fir branches, lights, baubles, sparkles (drawn once) ---------- */
+(function decor() {
+  const svg = document.getElementById('decor');
+  if (!svg) return;
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const greens = ['#16301B', '#1D3D22', '#24492A', '#2C5733', '#335F39'];
+  let out = '';
+
+  // a fir branch: a curved stem packed with short needles, snow on some tips
+  function branch(x0, y0, cx, cy, x1, y1, len) {
+    const pt = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+    let d = '', snow = '';
+    for (let t = 0.02; t <= 1.0001; t += 0.014) {
+      const [px, py] = pt(t), [qx, qy] = pt(Math.min(1, t + 0.01));
+      const ang = Math.atan2(qy - py, qx - px), L = len * (1 - 0.45 * t) * (0.8 + rnd() * 0.4);
+      for (const side of [-1, 1]) {
+        const a = ang + side * (0.75 + rnd() * 0.35);
+        const ex = px + Math.cos(a) * L, ey = py + Math.sin(a) * L;
+        d += `M${px.toFixed(1)} ${py.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        if (side === -1 && rnd() < 0.35) snow += `M${(px + (ex - px) * 0.6).toFixed(1)} ${(py + (ey - py) * 0.6).toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+    }
+    const g = greens[Math.floor(rnd() * greens.length)];
+    out += `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" stroke="#3B2A16" stroke-width="2.6" fill="none"/>`;
+    out += `<path d="${d}" stroke="${g}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+    out += `<path d="${d}" stroke="#5C8A5C" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".45"/>`;
+    out += `<path d="${snow}" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".8"/>`;
+  }
+  const mirror = (x0, y0, cx, cy, x1, y1, len) => branch(390 - x0, y0, 390 - cx, cy, 390 - x1, y1, len);
+  // left corner cluster; the right corner is its mirror plus one branch that hangs lower
+  [[-24, 40, 20, 58, 82, 112, 13], [-20, 10, 30, 28, 108, 66, 13], [-20, -10, 40, 8, 124, 20, 13],
+   [10, -22, 52, -2, 92, 50, 12], [40, -22, 88, -4, 146, 2, 11], [-22, 84, 0, 98, 40, 136, 11]]
+    .forEach(b => { branch(...b); mirror(...b); });
+  mirror(-22, 130, 4, 146, 30, 186, 10);
+
+  // warm string lights tucked into the branches
+  [[18, 22], [44, 14], [70, 30], [98, 18], [124, 26], [30, 56], [58, 48], [86, 70], [14, 92], [44, 94], [24, 126], [140, 8]]
+    .forEach(([x, y]) => {
+      for (const X of [x, 390 - x]) {
+        out += `<g class="light" style="animation-delay:${(-rnd() * 2.4).toFixed(2)}s"><circle cx="${X}" cy="${y}" r="6" fill="#FFC86B" opacity=".28"/><circle cx="${X}" cy="${y}" r="2.3" fill="#FFE4A8"/></g>`;
+      }
+    });
+
+  // red glass baubles hanging just under the branches
+  function bauble(x, y0, len, r, cls) {
+    const cy = y0 + len + r, id = 'bg' + cls;
+    out += `<defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F0566A"/><stop offset=".45" stop-color="#B3102B"/><stop offset="1" stop-color="#4E0012"/></radialGradient></defs>`;
+    out += `<g class="bauble ${cls}"><line x1="${x}" y1="${y0}" x2="${x}" y2="${cy - r - 3}" stroke="#D9B26A" stroke-width="1"/>`;
+    out += `<rect x="${x - r * 0.28}" y="${cy - r - 4}" width="${r * 0.56}" height="5" rx="1.5" fill="#D9B26A"/>`;
+    out += `<circle cx="${x}" cy="${cy}" r="${r}" fill="url(#${id})"/>`;
+    out += `<ellipse cx="${x - r * 0.35}" cy="${cy - r * 0.4}" rx="${r * 0.28}" ry="${r * 0.17}" fill="#fff" opacity=".7" transform="rotate(-35 ${x - r * 0.35} ${cy - r * 0.4})"/></g>`;
+  }
+  bauble(64, 70, 12, 15, 'b1'); bauble(112, 50, 10, 9, 'b2');
+  bauble(332, 84, 14, 17, 'b3'); bauble(286, 44, 10, 11, 'b4');
+
+  // gold sparkles
+  const star = (x, y, s) => `M${x} ${y - s}C${x + s * .15} ${y - s * .15} ${x + s * .15} ${y - s * .15} ${x + s} ${y}C${x + s * .15} ${y + s * .15} ${x + s * .15} ${y + s * .15} ${x} ${y + s}C${x - s * .15} ${y + s * .15} ${x - s * .15} ${y + s * .15} ${x - s} ${y}C${x - s * .15} ${y - s * .15} ${x - s * .15} ${y - s * .15} ${x} ${y - s}Z`;
+  [[150, 54, 6], [246, 40, 7], [262, 150, 4], [112, 176, 5], [300, 224, 6], [196, 22, 4], [62, 238, 5], [282, 108, 4], [118, 128, 3.5], [348, 262, 4]]
+    .forEach(([x, y, s]) => { out += `<path class="spark" style="animation-delay:${(-rnd() * 3).toFixed(2)}s" d="${star(x, y, s)}" fill="#F1D08A"/>`; });
+
+  svg.innerHTML = out;
+})();
+
+/* ---------- drifting snow and gold glitter (skipped when the phone asks for less motion) ---------- */
+(function glitter() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const scene = document.getElementById('scene');
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement('span');
+    const gold = i % 3 === 0, size = gold ? 2 + Math.random() * 2.5 : 3 + Math.random() * 4;
+    f.className = 'flake ' + (gold ? 'gold' : 'snow');
+    f.style.left = (Math.random() * 100) + '%';
+    f.style.width = f.style.height = size + 'px';
+    f.style.opacity = (0.5 + Math.random() * 0.45).toFixed(2);
+    f.style.animationDuration = (14 + Math.random() * 14) + 's';
+    f.style.animationDelay = (-Math.random() * 24) + 's';
+    scene.appendChild(f);
+  }
+})();
+
+const S = {
+  lang: guessLang(), role: null, me: null, texts: {}, tab: null, needTerms: false,
+  home: null, board: null, vols: null, stats: null,
+  boardFilter: 'active', volsFilter: 'all', notice: '',
+};
+
+function guessLang() {
+  try { return String(tg.initDataUnsafe.user.language_code || '').indexOf('uz') === 0 ? 'uz' : 'ru'; } catch (e) { return 'ru'; }
+}
+function T(key, vars) {
+  let s = (I18N[S.lang] && I18N[S.lang][key]) || I18N.ru[key] || key;
+  Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+  return s;
+}
+function plural(n, key) {
+  const f = I18N[S.lang][key] || I18N.ru[key];
+  if (f.length === 1) return f[0];
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return f[0];
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return f[1];
+  return f[2];
+}
+const roleLabel = r => T('role_' + r);
+const statusLabel = s => T('st_' + s);
+
+const TABS = {
+  volunteer: [['kids', '👧', 't_kids'], ['gifts', '🎅', 't_gifts']],
+  admin:     [['board', '📋', 't_board'], ['vols', '🧑‍🤝‍🧑', 't_vols'], ['kids', '👧', 't_kids'], ['gifts', '🎅', 't_gifts_s'], ['stats', '📊', 't_stats']],
+};
+
+/* ---------------- API ---------------- */
+async function api(action, data) {
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      // text/plain body = no CORS preflight (Apps Script can't answer preflights)
+      body: JSON.stringify({ action, data: data || {}, initData: tg ? tg.initData : '' }),
+    });
+  } catch (e) { throw new Error(T('e_network')); }
+  const j = await res.json();
+  if (!j.ok) {
+    if (j.error === 'terms') { location.reload(); throw new Error('…'); }
+    const known = I18N.ru['e_' + j.error] ? T('e_' + j.error) : null;
+    throw new Error(known || j.error || 'Error');
+  }
+  return j.data;
+}
+
+/* ---------------- helpers ---------------- */
+const $ = (sel) => document.querySelector(sel);
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// Same small HTML subset that Telegram allows (b, i, u, s, strong, em)
+function rich(s) { return esc(s).replace(/&lt;(\/?)(b|i|u|s|strong|em)&gt;/g, '<$1$2>'); }
+function initial(name) { return esc(String(name || '?').trim().charAt(0).toUpperCase()); }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso), p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function haptic(type) { try { tg.HapticFeedback.notificationOccurred(type); } catch (e) {} }
+function toast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function confirmBox(text) {
+  return new Promise(resolve => {
+    try { if (tg && tg.isVersionAtLeast('6.2')) return tg.showConfirm(text, ok => resolve(!!ok)); } catch (e) {}
+    resolve(window.confirm(text));
+  });
+}
+function badge(status, overdue) {
+  if (overdue) return `<span class="badge b-overdue">${T('st_overdue')}</span>`;
+  return `<span class="badge b-${esc(status)}">${esc(statusLabel(status))}</span>`;
+}
+function phoneLink(p) { return p ? `<a href="tel:${esc(p.replace(/[^\d+]/g, ''))}">${esc(p)}</a>` : '—'; }
+function userLink(u) { return u ? `<a href="https://t.me/${esc(u.replace('@', ''))}" target="_blank">${esc(u)}</a>` : '—'; }
+function loading() { return `<div class="center"><div class="spinner"></div><div class="hint">${T('loading')}</div></div>`; }
+function empty(e, text) { return `<div class="empty"><div class="e">${e}</div>${text}</div>`; }
+function ageText(age) { return age ? esc(age) + ' ' + plural(+age || 0, 'forms_year') : ''; }
+
+/* ---------------- countdown timers ---------------- */
+function leftText(ms) {
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return (d ? d + ' ' + plural(d, 'forms_day') + ' ' : '') + pad(h) + ':' + pad(m) + ':' + pad(sec);
+}
+function tickTimers() {
+  document.querySelectorAll('[data-deadline]').forEach(el => {
+    const ms = new Date(el.dataset.deadline) - Date.now();
+    const box = el.closest('.timer');
+    if (ms <= 0) { el.textContent = T('time_up'); if (box) box.classList.add('late'); }
+    else el.textContent = leftText(ms);
+  });
+}
+setInterval(tickTimers, 1000);
+
+/* ---------------- modal ---------------- */
+function openModal(title, contentHtml, footHtml) {
+  $('#modalRoot').innerHTML = `
+    <div class="overlay" data-act="overlay">
+      <div class="sheet">
+        <div class="head">${title}<button class="x" data-act="closeModal">✕</button></div>
+        <div class="content">${contentHtml}</div>
+        <div class="foot">${footHtml || ''}</div>
+      </div>
+    </div>`;
+  try { tg.BackButton.show(); } catch (e) {}
+}
+function closeModal() {
+  $('#modalRoot').innerHTML = '';
+  try { tg.BackButton.hide(); } catch (e) {}
+}
+try { tg.BackButton.onClick(closeModal); } catch (e) {}
+
+/* ---------------- boot ---------------- */
+function applyChrome() {
+  document.documentElement.lang = S.lang;
+  $('#appTitle').textContent = T('app_title');
+  $('#appSub').textContent = T('app_sub');
+  document.title = T('app_title') + ' — Barakat';
+}
+
+async function boot() {
+  applyChrome();
+  if (!tg || !tg.initData) {
+    $('#app').innerHTML = `<div class="center"><svg class="gift-art" viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF9"/><stop offset="1" stop-color="#EFE1D3"/></linearGradient></defs><ellipse cx="75" cy="136" rx="46" ry="6" fill="#E3D2C2"/><rect x="30" y="62" width="90" height="70" rx="8" fill="url(#gp)" stroke="#E6D3C2"/><rect x="24" y="48" width="102" height="22" rx="6" fill="#FFFDF9" stroke="#E6D3C2"/><rect x="67" y="48" width="16" height="84" fill="#B3102B"/><path d="M75 48 C58 22 34 30 46 44 C52 50 66 49 75 48Z M75 48 C92 22 116 30 104 44 C98 50 84 49 75 48Z" fill="#C21A36"/><circle cx="75" cy="48" r="6" fill="#8E0C25"/><g fill="#E6C98E"><circle cx="45" cy="90" r="2"/><circle cx="104" cy="104" r="2"/><circle cx="50" cy="118" r="1.6"/><circle cx="100" cy="80" r="1.6"/></g></svg><h3>${T('open_via_bot')}</h3><p class="hint">${T('open_via_bot_hint')}</p></div>`;
+    return;
+  }
+  if (API_URL.indexOf('PASTE_') === 0) {
+    $('#app').innerHTML = `<div class="center"><h3>API_URL</h3><div class="hint">index.html → API_URL</div></div>`;
+    return;
+  }
+  $('#app').innerHTML = loading();
+  try {
+    const b = await api('bootstrap');
+    if (!b.registered) {
+      $('#app').innerHTML = `<div class="center"><div style="font-size:48px">📝</div>
+        <h3>${T('fill_form_title')}</h3><p class="hint">${T('fill_form_hint')}</p>
+        <button class="btn" data-act="closeApp">${T('back_to_bot')}</button></div>`;
+      return;
+    }
+    S.lang = b.lang; S.role = b.role; S.me = b.me; S.texts = b.texts; S.home = b.home; S.needTerms = b.needTerms;
+    applyChrome();
+
+    if (S.needTerms) return renderTermsGate();
+    if (S.role === 'pending') return renderPending();
+    go(TABS[S.role][0][0]);
+  } catch (e) {
+    $('#app').innerHTML = `<div class="center"><div style="font-size:42px">⚠️</div><h3>${esc(e.message)}</h3>
+      <button class="btn secondary" data-act="reload">${T('retry')}</button></div>`;
+  }
+}
+
+function renderTermsGate() {
+  $('#app').innerHTML = `<div class="row" style="justify-content:flex-end;margin-bottom:10px">${langSwitch()}</div><div class="card"><div class="pre" style="font-size:14px">${rich(S.texts.terms)}</div></div>
+    <button class="btn green" data-act="acceptTerms">${T('terms_accept')}</button>
+    <button class="btn secondary" data-act="declineTerms">${T('terms_decline')}</button>`;
+}
+
+function langSwitch() {
+  return `<div class="lang-switch" role="group" aria-label="${T('language')}">${['ru', 'uz'].map(l =>
+    `<button class="${S.lang === l ? 'on' : ''}" data-act="setLang" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+}
+
+function renderPending() {
+  const me = S.me;
+  $('#app').innerHTML = `<div class="card"><div class="row"><div class="avatar">${initial(me.name)}</div>
+      <div class="grow"><h3 class="ellipsis">${esc(me.name)}</h3><div class="hint">ID ${esc(me.id)} · ${esc(me.phone)}</div></div>${langSwitch()}</div></div>
+    <div class="card center" style="padding:28px 18px"><div style="font-size:46px">⏳</div>
+      <h3>${T('pending_title')}</h3><p class="hint" style="margin:0">${T('pending_text')}</p></div>
+    <button class="btn secondary" data-act="reload">⟳ ${T('retry')}</button>`;
+}
+
+function renderNav() {
+  const nav = $('#nav');
+  nav.innerHTML = TABS[S.role].map(([id, ic, label]) =>
+    `<button class="${S.tab === id ? 'on' : ''}" data-act="tab" data-id="${id}"><span class="ic">${ic}</span>${T(label)}</button>`).join('');
+  nav.hidden = false;
+}
+
+async function go(tab, forceReload) {
+  S.tab = tab;
+  renderNav();
+  window.scrollTo(0, 0);
+  const needs = { board: 'board', vols: 'volunteers', stats: 'stats' }[tab];
+  const key = { board: 'board', vols: 'vols', stats: 'stats' }[tab];
+  if (needs && (forceReload || !S[key])) {
+    $('#app').innerHTML = loading();
+    try { S[key] = await api(needs); } catch (e) { return showError(e); }
+  }
+  if ((tab === 'kids' || tab === 'gifts') && (forceReload || !S.home)) {
+    $('#app').innerHTML = loading();
+    try { S.home = await api('home'); } catch (e) { return showError(e); }
+  }
+  render();
+}
+
+function showError(e) { $('#app').innerHTML = `<div class="notice err">⚠️ ${esc(e.message)}</div>`; }
+
+function render() {
+  const fn = { kids: viewKids, gifts: viewGifts, board: viewBoard, vols: viewVols, stats: viewStats }[S.tab];
+  $('#app').innerHTML = fn();
+  tickTimers();
+}
+
+/* =====================================================================
+ *  VOLUNTEER — children & my gifts
+ * ===================================================================== */
+function ageLine(w) { return ['ID ' + esc(w.id), ageText(w.age)].filter(Boolean).join(' · '); }
+
+function viewKids() {
+  const h = S.home;
+  let html = '';
+  if (S.notice) html += `<div class="notice">⚠️ <div>${esc(S.notice)}</div></div>`;
+  html += `<div class="hint" style="margin:0 4px 10px">${T('kids_hint2', { a: h.counts.taken, m: h.maxGifts })}</div>`;
+  if (!h.cards.length) return html + `<div class="card">${empty('✨', T('all_taken'))}</div>`;
+  html += `<input class="search" placeholder="${T('search_kids2')}" data-filter="kid-card">`;
+  html += h.cards.map(w => {
+    const search = [w.name, w.id, w.wish].join(' ').toLowerCase();
+    return `<div class="card kid-card" data-search="${esc(search)}">
+      <div class="row"><div class="avatar">${initial(w.name)}</div>
+        <div class="grow"><h3 class="ellipsis">${esc(w.name)}</h3><div class="hint">${ageLine(w)}</div></div></div>
+      <div class="wish-text">🎁 ${esc(w.wish)}</div>
+      <div class="actions" style="margin-top:12px"><button class="btn small" data-act="wantSanta" data-id="${esc(w.id)}">${T('be_santa_btn')}</button></div>
+    </div>`;
+  }).join('');
+  return html;
+}
+
+function labelBox(g) {
+  return `<div class="label-box"><div class="t">${T('label_title')}</div><div class="kv">
+    <div>${T('l_id')}</div><div><b>${esc(g.id)}</b></div>
+    <div>${T('l_name')}</div><div><b>${esc(g.name)}</b></div>
+    ${g.age ? `<div>${T('l_age')}</div><div><b>${ageText(g.age)}</b></div>` : ''}
+    <div>${T('l_from')}</div><div><b>${esc(S.me.name)}</b></div></div></div>`;
+}
+
+function viewGifts() {
+  const h = S.home, c = h.counts, me = S.me;
+  let html = `<div class="card"><div class="row"><div class="avatar">${initial(me.name)}</div>
+      <div class="grow"><h3 class="ellipsis">${esc(me.name)}</h3><div class="hint">ID ${esc(me.id)} · ${roleLabel(S.role)}</div></div>${langSwitch()}</div>
+    <div class="kv"><div>${T('phone')}</div><div>${esc(me.phone) || '—'}</div><div>Telegram</div><div>${esc(me.username) || '—'}</div></div></div>
+    <div class="stats">
+      <div class="stat"><b>${c.total}</b><span>${T('c_total')}</span></div>
+      <div class="stat"><b>${c.taken}<span style="font-size:14px"> / ${h.maxGifts}</span></b><span>${T('c_taken')}</span></div>
+      <div class="stat"><b>${c.received}</b><span>${T('c_received')}</span></div>
+      <div class="stat"><b>${c.delivered}</b><span>${T('c_delivered')}</span></div>
+    </div><div style="height:12px"></div>`;
+  if (!h.gifts.length) {
+    return html + `<div class="card">${empty('🎅', T('no_gifts'))}
+      <button class="btn" data-act="tab" data-id="kids">${T('choose_kid')}</button></div>`;
+  }
+  html += h.gifts.map(g => {
+    let timer = '';
+    if (g.status === 'taken' && g.deadline) {
+      timer = `<div class="timer ${g.overdue ? 'late' : ''}">⏳ ${T('time_left')} <span class="big" data-deadline="${esc(g.deadline)}"></span>
+        <div class="small">${T('deadline', { d: fmtDate(g.deadline) })}</div></div>`;
+    } else if (g.status === 'received') {
+      timer = `<div class="timer" style="background:#efe6ff;color:#6a3fc1">${T('received_note')}</div>`;
+    } else if (g.status === 'delivered') {
+      timer = `<div class="timer" style="background:#e2f5e5;color:#1f7a34">${T('delivered_note')}</div>`;
+    }
+    return `<div class="card">
+      <div class="row"><div class="avatar">${initial(g.name)}</div>
+        <div class="grow"><h3 class="ellipsis">${esc(g.name)}</h3><div class="hint">${ageLine(g)} · ${T('taken_at', { d: fmtDate(g.takenAt) })}</div></div>
+        <div>${badge(g.status, g.overdue)}</div></div>
+      <div class="wish-text">🎁 ${esc(g.wish)}</div>
+      ${timer}
+      ${g.status === 'taken' ? labelBox(g) : ''}
+      ${g.status === 'taken' ? `<details><summary>${T('how_wrap')}</summary><div class="pre">${rich(S.texts.wrapping)}</div></details>
+        <button class="btn danger" style="margin-top:12px" data-act="cancelMine" data-id="${esc(g.id)}">${T('cancel_mine')}</button>` : ''}
+    </div>`;
+  }).join('');
+  return html;
+}
+
+function findWish(id) {
+  return S.home.cards.find(w => w.id === id) || null;
+}
+
+/* =====================================================================
+ *  ADMIN — gifts board
+ * ===================================================================== */
+const BOARD_FILTERS = ['active', 'waiting', 'taken', 'overdue', 'received', 'delivered', 'cancelled', 'all'];
+function boardMatches(w, f) {
+  if (f === 'all') return true;
+  if (f === 'active') return w.status === 'waiting' || w.status === 'taken' || w.status === 'received';
+  if (f === 'overdue') return w.overdue;
+  return w.status === f;
+}
+function viewBoard() {
+  const list = S.board || [];
+  const count = f => list.filter(w => boardMatches(w, f)).length;
+  let html = `<div class="chips">` + BOARD_FILTERS.map(id =>
+    `<button class="${S.boardFilter === id ? 'on' : ''}" data-act="boardFilter" data-id="${id}">${T('f_' + id)} · ${count(id)}</button>`).join('') + `</div>`;
+  html += `<input class="search" placeholder="${T('search_board')}" data-filter="board-item">`;
+  const rows = list.filter(w => boardMatches(w, S.boardFilter));
+  if (!rows.length) return html + empty('📭', T('empty'));
+  html += rows.map(w => {
+    const v = w.volunteer;
+    const p = w.parent || {};
+    const search = [w.id, w.name, w.wish, p.name, p.phone, p.address, v && v.name, v && v.phone, v && v.username].join(' ').toLowerCase();
+    return `<div class="card list-item board-item" data-act="openWish" data-id="${esc(w.id)}" data-search="${esc(search)}">
+      <div class="row"><div class="grow">
+        <div class="title ellipsis"><b>${esc(w.name)}</b> <span class="idtag">${esc(w.id)}</span></div>
+        <div class="hint ellipsis">🎁 ${esc(w.wish)}</div>
+        <div class="hint ellipsis">🎅 ${v ? esc(v.name) : '—'}</div>
+      </div><div style="text-align:right">${badge(w.status, w.overdue)}
+        ${w.status === 'taken' && w.deadline ? `<div class="hint" style="font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums" data-deadline="${esc(w.deadline)}"></div>` : ''}
+      </div></div></div>`;
+  }).join('');
+  return html;
+}
+
+function parentBlock(p) {
+  if (!p || !(p.name || p.phone || p.address || p.url)) return '';
+  return `<div class="section-title">${T('parent')}</div><div class="card" style="background:var(--bg2)"><div class="kv" style="margin-top:0">
+    ${p.name ? `<div>${T('p_name')}</div><div><b>${esc(p.name)}</b></div>` : ''}
+    ${p.phone ? `<div>${T('p_phone')}</div><div>${phoneLink(p.phone)}</div>` : ''}
+    ${p.address ? `<div>${T('p_address')}</div><div>${esc(p.address)}</div>` : ''}
+    ${p.url ? `<div></div><div><a href="${esc(p.url)}" target="_blank" rel="noopener">📍 ${T('open_map')}</a></div>` : ''}
+  </div></div>`;
+}
+
+function openWishModal(id) {
+  const w = (S.board || []).find(x => x.id === id);
+  if (!w) return;
+  const v = w.volunteer;
+  let content = `<div class="row"><div class="avatar">${initial(w.name)}</div>
+      <div class="grow"><h3 class="ellipsis">${esc(w.name)}</h3><div class="hint">${ageLine(w)}</div></div>
+      <div>${badge(w.status, w.overdue)}</div></div>
+    <div class="wish-text">🎁 ${esc(w.wish)}</div>
+    ${w.status === 'taken' && w.deadline ? `<div class="timer ${w.overdue ? 'late' : ''}">⏳ <span class="big" data-deadline="${esc(w.deadline)}"></span>
+      <div class="small">${T('until', { d: fmtDate(w.deadline) })}</div></div>` : ''}
+    ${parentBlock(w.parent)}
+    <div class="section-title">${T('santa')}</div>
+    ${v ? `<div class="card" style="background:var(--bg2)"><b>${esc(v.name)}</b> <span class="muted">${esc(v.id)}</span>
+      <div class="kv"><div>${T('phone')}</div><div>${phoneLink(v.phone)}</div><div>Telegram</div><div>${userLink(v.username)}</div></div></div>`
+      : `<div class="card hint">${T('not_yet')}</div>`}
+    <div class="section-title">${T('history')}</div>
+    <div class="kv" style="margin-top:0">
+      <div>${T('h_taken')}</div><div>${fmtDate(w.takenAt)}</div>
+      <div>${T('h_received')}</div><div>${fmtDate(w.receivedAt)}</div>
+      <div>${T('h_delivered')}</div><div>${fmtDate(w.deliveredAt)}</div>
+    </div>
+    ${w.notes ? `<div class="hint" style="margin-top:10px">📝 ${esc(w.notes)}</div>` : ''}`;
+
+  const st = (status, key, cls) => `<button class="btn ${cls || ''}" data-act="setStatus" data-id="${esc(w.id)}" data-status="${status}">${T(key)}</button>`;
+  let foot = '';
+  if (w.status === 'taken') {
+    content += `<div class="section-title">${T('extend')}</div><div style="display:flex;gap:8px">
+      ${[1, 3, 7].map(d => `<button class="btn small secondary" data-act="extend" data-id="${esc(w.id)}" data-days="${d}">+${d} ${plural(d, 'forms_day')}</button>`).join('')}</div>`;
+    foot += st('received', 'mark_received', 'green');
+  }
+  if (w.status === 'taken' || w.status === 'received') foot += st('delivered', 'mark_delivered', 'green');
+  if (w.status === 'received' || w.status === 'delivered') foot += st('taken', 'back_taken', 'secondary');
+  if (w.status !== 'waiting' && w.status !== 'cancelled' && v) foot += st('waiting', 'release', 'secondary');
+  if (w.status === 'cancelled') foot += st('waiting', 'restore', 'secondary');
+  if (w.status !== 'cancelled') foot += st('cancelled', 'cancel_gift', 'danger');
+  openModal(T('gift_n', { id: esc(w.id) }), content, foot);
+  tickTimers();
+}
+
+/* =====================================================================
+ *  ADMIN — volunteers & stats
+ * ===================================================================== */
+const VOL_FILTERS = ['all', 'pending', 'volunteer', 'admin', 'blocked'];
+function volMatches(u, f) {
+  if (f === 'all') return true;
+  if (f === 'blocked') return !u.active;
+  return u.active && u.role === f;
+}
+function viewVols() {
+  const list = S.vols || [];
+  const label = f => f === 'all' ? T('v_all') : f === 'blocked' ? T('v_blocked') : roleLabel(f);
+  let html = `<div class="chips">` + VOL_FILTERS.map(f =>
+    `<button class="${S.volsFilter === f ? 'on' : ''}" data-act="volsFilter" data-id="${f}">${label(f)} · ${list.filter(u => volMatches(u, f)).length}</button>`).join('') + `</div>`;
+  html += `<input class="search" placeholder="${T('search_vols')}" data-filter="vol-item">`;
+  const rows = list.filter(u => volMatches(u, S.volsFilter));
+  if (!rows.length) return html + empty('👤', T('empty'));
+  html += rows.map(u => {
+    const search = [u.name, u.id, u.phone, u.username].join(' ').toLowerCase();
+    const pending = u.role === 'pending' && u.active;
+    const self = u.id === S.me.id;
+    let controls;
+    if (pending) {
+      controls = `<div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn green" style="margin:0" data-act="decide" data-approve="1" data-id="${esc(u.id)}" data-name="${esc(u.name)}">${T('approve')}</button>
+        <button class="btn danger" style="margin:0" data-act="decide" data-approve="0" data-id="${esc(u.id)}" data-name="${esc(u.name)}">${T('reject')}</button></div>`;
+    } else if (u.fixedAdmin || self) {
+      controls = u.fixedAdmin ? `<div class="hint" style="font-size:12px;margin-top:8px">🔑 ${T('main_admin')}</div>` : '';
+    } else {
+      controls = `<div class="row" style="margin-top:10px"><span class="hint grow">${T('role')}</span>
+          <select data-act-change="setRole" data-id="${esc(u.id)}" data-prev="${esc(u.role)}" ${u.active ? '' : 'disabled'}>
+            ${['pending', 'volunteer', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${roleLabel(r)}</option>`).join('')}
+          </select>
+          <button class="btn small ${u.active ? 'danger' : 'secondary'}" style="margin:0" data-act="setActive" data-active="${u.active ? 0 : 1}" data-id="${esc(u.id)}" data-name="${esc(u.name)}">${u.active ? T('block') : T('unblock')}</button></div>`;
+    }
+    return `<div class="card vol-item" data-search="${esc(search)}" ${pending ? 'style="border:2px solid var(--gold)"' : ''}>
+      <div class="row"><div class="avatar" style="width:38px;height:38px;font-size:15px">${initial(u.name)}</div>
+        <div class="grow"><b class="ellipsis" style="display:block">${esc(u.name) || '—'}</b>
+          <div class="hint ellipsis">${esc(u.id)} · ${phoneLink(u.phone)} ${u.username ? '· ' + userLink(u.username) : ''}</div>
+          <div class="hint" style="font-size:12px">${T('gives_n', { n: u.gifts })} · ${T('delivered_n', { n: u.delivered })}${u.active ? '' : ' · ' + T('blocked_label')}</div>
+          ${u.consentAt ? `<div class="hint" style="font-size:12px">📄 ${T('consent_at', { d: fmtDate(u.consentAt) })}</div>` : ''}
+        </div></div>${controls}</div>`;
+  }).join('');
+  return html;
+}
+
+function viewStats() {
+  const s = S.stats;
+  const tile = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
+  return `<div class="section-title" style="margin-top:4px">${T('s_gifts')}</div>
+    <div class="stats">
+      ${tile(s.total, T('s_total'))}
+      ${tile(s.statuses.waiting, T('st_waiting'))}
+      ${tile(s.statuses.taken, T('st_taken'))}
+      ${tile(s.overdue, T('s_overdue'))}
+      ${tile(s.statuses.received, T('st_received'))}
+      ${tile(s.statuses.delivered, T('st_delivered'))}
+    </div>
+    <div class="section-title">${T('s_people')}</div>
+    <div class="stats">
+      ${tile(s.roles.pending, T('s_pending'))}
+      ${tile(s.roles.volunteer, T('s_volunteers'))}
+      ${tile(s.roles.admin, T('s_admins'))}
+      ${tile(s.roles.blocked, T('s_blocked'))}
+    </div>`;
+}
+
+/* =====================================================================
+ *  ACTIONS
+ * ===================================================================== */
+async function busy(btn, fn) {
+  if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.innerHTML = '…'; }
+  try { await fn(); }
+  catch (e) { haptic('error'); toast(e.message); }
+  finally { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = btn.dataset.label; } }
+}
+
+const ACTIONS = {
+  tab: (el) => go(el.dataset.id),
+  reload: () => location.reload(),
+  closeApp: () => tg.close(),
+  closeModal: () => closeModal(),
+  overlay: (el, ev) => { if (ev.target === el) closeModal(); },
+
+  acceptTerms: (el) => busy(el, async () => { await api('acceptTerms', { accepted: true }); haptic('success'); location.reload(); }),
+  declineTerms: () => {
+    haptic('warning');
+    $('#app').innerHTML = `<div class="center"><div style="font-size:46px">🔒</div><h3>${T('terms_declined_title')}</h3>
+      <p class="hint">${T('terms_declined_text')}</p>
+      <button class="btn secondary" data-act="showTerms">${T('read_again')}</button></div>`;
+  },
+  showTerms: () => renderTermsGate(),
+
+  // volunteer
+  wantSanta: (el) => {
+    const w = findWish(el.dataset.id);
+    if (!w) return;
+    openModal(T('rules_title'),
+      `<div class="hint" style="margin-bottom:8px">${T('rules_for', { t: esc(w.id), n: esc(w.name) })}</div>
+       <div class="rules pre">${rich(S.texts.requirements)}</div>`,
+      `<button class="btn green" data-act="acceptRules" data-id="${esc(w.id)}">${T('accept_rules')}</button>
+       <button class="btn secondary" data-act="rejectRules">${T('reject_rules')}</button>`);
+  },
+  cancelMine: async (el) => {
+    if (!(await confirmBox(T('cancel_mine_confirm')))) return;
+    busy(el, async () => { S.home = await api('cancelMine', { wishId: el.dataset.id }); S.board = null; S.stats = null; toast(T('cancelled_mine')); render(); });
+  },
+  rejectRules: () => {
+    closeModal();
+    S.notice = T('rules_rejected');
+    haptic('warning');
+    render();
+    window.scrollTo(0, 0);
+  },
+  acceptRules: async (el) => {
+    el.disabled = true; el.innerHTML = '…';
+    try {
+      S.home = await api('takeWish', { wishId: el.dataset.id, acceptedRules: true });
+      S.notice = ''; S.board = null; S.stats = null;
+      closeModal(); haptic('success'); toast(T('became_santa'));
+      go('gifts');
+    } catch (e) {
+      // most often: someone took this wish a moment ago — show the fresh list right away
+      haptic('error'); closeModal(); toast(e.message);
+      try { S.home = await api('home'); lastRefresh = Date.now(); softRender(); } catch (e2) {}
+    }
+  },
+  setLang: async (el) => {
+    const next = el.dataset.lang;
+    if (next === S.lang) return;
+    try { await api('setLang', { lang: next }); location.reload(); } catch (e) { toast(e.message); }
+  },
+
+  // admin
+  boardFilter: (el) => { S.boardFilter = el.dataset.id; render(); },
+  volsFilter: (el) => { S.volsFilter = el.dataset.id; render(); },
+  openWish: (el) => openWishModal(el.dataset.id),
+  setStatus: async (el) => {
+    const label = statusLabel(el.dataset.status);
+    if (!(await confirmBox(T('status_confirm', { s: label })))) return;
+    busy(el, async () => {
+      S.board = await api('setWishStatus', { wishId: el.dataset.id, status: el.dataset.status });
+      S.stats = null; S.home = null;
+      haptic('success'); toast(T('status_toast', { s: label }));
+      openWishModal(el.dataset.id);
+      renderBehindModal();
+    });
+  },
+  extend: (el) => busy(el, async () => {
+    S.board = await api('extendDeadline', { wishId: el.dataset.id, days: +el.dataset.days });
+    toast(T('extended_toast')); openWishModal(el.dataset.id); renderBehindModal();
+  }),
+  decide: async (el) => {
+    const approve = el.dataset.approve === '1';
+    if (!(await confirmBox(T(approve ? 'approve_confirm' : 'reject_confirm', { n: el.dataset.name })))) return;
+    busy(el, async () => {
+      S.vols = await api('decide', { volunteerId: el.dataset.id, approve });
+      S.stats = null; haptic('success'); toast(T(approve ? 'approved_toast' : 'rejected_toast')); render();
+    });
+  },
+  setActive: async (el) => {
+    const active = el.dataset.active === '1';
+    if (!(await confirmBox(T(active ? 'unblock_confirm' : 'block_confirm', { n: el.dataset.name })))) return;
+    busy(el, async () => { S.vols = await api('setActive', { volunteerId: el.dataset.id, active }); S.stats = null; render(); });
+  },
+};
+
+function renderBehindModal() { if (S.tab === 'board') { $('#app').innerHTML = viewBoard(); tickTimers(); } }
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, ev);
+});
+
+document.addEventListener('change', async (ev) => {
+  const el = ev.target;
+  if (el.dataset.actChange !== 'setRole') return;
+  const role = el.value;
+  if (!(await confirmBox(T('role_confirm', { r: roleLabel(role) })))) { el.value = el.dataset.prev; return; }
+  el.disabled = true;
+  try { S.vols = await api('setRole', { volunteerId: el.dataset.id, role }); S.stats = null; toast(T('role_toast')); render(); }
+  catch (e) { el.value = el.dataset.prev; el.disabled = false; toast(e.message); }
+});
+
+// live search without re-rendering (keeps the keyboard open)
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (!el.dataset.filter) return;
+  const q = el.value.trim().toLowerCase();
+  document.querySelectorAll('.' + el.dataset.filter).forEach(card => {
+    card.style.display = !q || card.dataset.search.indexOf(q) >= 0 ? '' : 'none';
+  });
+});
+
+/* ---------- automatic refresh ----------
+ * After each of the person's own actions the screen is redrawn at once from the server's answer.
+ * Changes made by other people (another volunteer took a wish, an admin changed a status)
+ * are picked up every 60 seconds while the app is open, and right away when it is reopened.
+ * A refresh is skipped while a window is open or the person is typing.
+ */
+const REFRESH_MS = 60000;
+let lastRefresh = Date.now(), refreshing = false;
+async function autoRefresh(force) {
+  if (refreshing || !S.role || document.hidden) return;
+  if (!force && Date.now() - lastRefresh < REFRESH_MS - 1000) return;
+  if ($('#modalRoot').innerHTML) return;
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  refreshing = true;
+  try {
+    if (S.needTerms) return;
+    if (S.role === 'pending') {
+      const b = await api('bootstrap');
+      if (b.role !== 'pending') location.reload();   // approved while waiting
+      return;
+    }
+    const call = { kids: 'home', gifts: 'home', board: 'board', vols: 'volunteers', stats: 'stats' }[S.tab];
+    const key = { kids: 'home', gifts: 'home', board: 'board', vols: 'vols', stats: 'stats' }[S.tab];
+    if (!call) return;
+    S[key] = await api(call);
+    softRender();
+  } catch (e) { /* stay quiet: the next refresh tries again */ }
+  finally { lastRefresh = Date.now(); refreshing = false; }
+}
+/* redraw without losing the search text or the scroll position */
+function softRender() {
+  const box = document.querySelector('.search'), q = box ? box.value : '', y = window.scrollY;
+  render();
+  const nb = document.querySelector('.search');
+  if (nb && q) { nb.value = q; nb.dispatchEvent(new Event('input', { bubbles: true })); }
+  window.scrollTo(0, y);
+}
+setInterval(() => autoRefresh(false), 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastRefresh > 20000) autoRefresh(true); });
+
+boot();
+</script>
+</body>
+</html>
